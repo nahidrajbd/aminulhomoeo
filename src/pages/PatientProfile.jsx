@@ -28,10 +28,16 @@ export default function PatientProfile() {
     });
 
     useEffect(() => {
-        const p = findPatientById(id);
-        if (!p) navigate('/search');
-        setPatient(p);
-        setPrescriptions(getPrescriptionsByPatient(id));
+        const fetchData = async () => {
+            try {
+                const p = await findPatientById(id);
+                if (!p) { navigate('/search'); return; }
+                setPatient(p);
+                const prescs = await getPrescriptionsByPatient(id);
+                setPrescriptions(prescs || []);
+            } catch (err) { console.error(err); }
+        };
+        fetchData();
     }, [id, navigate]);
 
     const handleFileChange = (e) => {
@@ -46,7 +52,6 @@ export default function PatientProfile() {
         e.preventDefault();
         setIsSubmitting(true);
 
-        // Save Prescription
         const prescription = {
             patientId: id,
             note,
@@ -55,23 +60,25 @@ export default function PatientProfile() {
             attachmentUrl: attachment,
         };
 
-        const saved = savePrescription(prescription);
+        try {
+            const saved = await savePrescription(prescription);
 
-        // SMS Trigger
-        const smsMsg = `Dear ${patient.name}, your Patient ID is ${patient.id}, Prescription ID is ${saved.id}. Next visit: ${format(new Date(nextVisit), 'MMM dd, yyyy')}. — Dr. Aminul Islam`;
+            // SMS Trigger
+            const smsMsg = `Dear ${patient.name}, your Patient ID is ${patient.id}, Prescription ID is ${saved.id}. Next visit: ${format(new Date(nextVisit), 'MMM dd, yyyy')}. — Dr. Aminul Islam`;
 
-        await sendSMS(patient.mobile, smsMsg);
+            await sendSMS(patient.mobile, smsMsg);
 
-        // Add to list, reset
-        setPrescriptions([saved, ...prescriptions]);
-        setNote('');
-        setAmount('');
-        setNextVisit('');
-        setAttachment(null);
-        setIsSubmitting(false);
-
-        // Prompt receipt view
-        setPrintData({ patient, prescription: saved });
+            setPrescriptions([saved, ...prescriptions]);
+            setNote('');
+            setAmount('');
+            setNextVisit('');
+            setAttachment(null);
+            setPrintData({ patient, prescription: saved });
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const printExisting = (prescription) => {

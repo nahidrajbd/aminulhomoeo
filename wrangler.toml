@@ -1,0 +1,8 @@
+name = "aminulhomoeo"
+compatibility_date = "2024-03-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aminulhomoeo-db"
+database_id = "d578c73a-e4aa-4805-9bd5-9fdbf625c528"

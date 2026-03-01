@@ -9,7 +9,15 @@ export default function Dashboard() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        setStats(getStats());
+        const fetchStats = async () => {
+            try {
+                const data = await getStats();
+                setStats(data);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+        fetchStats();
     }, []);
 
     return (

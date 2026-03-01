@@ -9,12 +9,14 @@ export default function PatientLookup() {
     const [isSearched, setIsSearched] = useState(false);
     const navigate = useNavigate();
 
-    const handleSearch = (e) => {
+    const handleSearch = async (e) => {
         e.preventDefault();
         if (!query) return;
-        const result = findPatient(query);
-        setSearchResult(result);
-        setIsSearched(true);
+        try {
+            const result = await findPatient(query);
+            setSearchResult(result);
+            setIsSearched(true);
+        } catch (err) { console.error(err); }
     };
 
     const [formData, setFormData] = useState({
@@ -24,10 +26,14 @@ export default function PatientLookup() {
         age: ''
     });
 
-    const handleNewPatient = (e) => {
+    const handleNewPatient = async (e) => {
         e.preventDefault();
-        const newPatient = savePatient(formData);
-        navigate(`/patient/${newPatient.id}`);
+        try {
+            const newPatient = await savePatient(formData);
+            if (newPatient && newPatient.id) {
+                navigate(`/patient/${newPatient.id}`);
+            }
+        } catch (err) { console.error(err); }
     };
 
     return (
